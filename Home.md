@@ -32,15 +32,23 @@ Each of these have corresponding views for:
 
 ## Creating a Page
 
-Pages in ibis-frontend can either take up the entire screen or only the "window" allocatted for it by whichever component is creating the page, for instance, the area under a tab. This behavior is handled by the `./Navigation` components. All you need to know to develop a new Page is that you can expect access to the following two function props:
+Pages in ibis-frontend can either take up the entire screen or only the "window" allocatted for it by whichever component is creating the page, for instance, the area under a tab. This behavior is handled by the `./Navigation` components. All you need to know to develop a new Page is that you can expect access to the following two props:
 
-- handlePage(page): Renders the *page* component in window context only.
+- handlePage(page): function that renders the given component in the same window
+- context: object that holds info relevant to the whole app; currently, it holds a value for userID
+
   
 When rendering new pages in this way, the next page will again implicitly gain access *handlePage* so that it can itself render the next page, etc, for example:
 
-` function Page2({ handlePage }) { return <Button onClick={() => handlePage(<Page2 />)> squawk </Button> }
+```
+function Page1({ handlePage, context }) {
+    return <Button onClick={() => handlePage(<Page2 />)> ibis </Button> 
+} 
 
-function Page1({ handlePage }) { return <Button onClick={() => handlePage(<Page2 />)> ibis </Button> } `
+function Page2({ handlePage, context }) {
+    return <Button onClick={() => handlePage(<Page3 />)> squawk </Button> 
+}
+```
 
 Notice that `Page2` can call `handlePage` even though it wasn't given a prop explicitly.
 
@@ -50,8 +58,14 @@ Outside of these two props, page components do not and should not need to know a
 
 More complex pages might render child components to display subsections of the view. If the child component needs to link to other pages, then you *do* need to explicitly pass in `handlePage`, for example:
 
-` function Subpage({ handlePage }) { return <Button onClick={() => handlePage(<Page2 />)> squawk </Button> }
+```javascript
+function Subpage({ handlePage, context }) { 
+    return <Button onClick={() => handlePage(<Page2 />)> squawk </Button> 
+}
 
-function Page({ handlePage }) { return ( <div> <div> ibis </div> <SubPage handlePage={handlePage}/> </div> ) } `
+function Page({ handlePage, context }) {
+    return ( <div> ibis </div> <SubPage handlePage={handlePage} context={context}/> </div> ) 
+} 
+```
 
 In the above example, `Subpage` was not itself rendered using `handlePage`, so the `./Navigation` infrastructure has no way of knowing it needs to handle other pages.
