@@ -4,9 +4,9 @@ Ibis-frontend conforms to the standard React file structure where possible, with
 
 - `./Authenticator`: Handles authentication with the backend server and updates `./App.js` with the corresponding user ID.
 
-- `./Control`: Contains all components responsible for the structure and navigation of the app. Components in this folder will interact to render specialized `./Pages`. Note that while `./Control/Home` seems superficially like it should be in `./Pages`, there are important structural reasons that it should be considered a `./Control` component.
+- `./Navigation`: Contains all components responsible for the structure and navigation of the app. Components in this folder will interact to render specialized `./Pages`. Note that while `./Navigation/Home` seems superficially like it should be in `./Pages`, there are important structural reasons that it should be considered a `./Navigation` component.
 
-- `./Pages`: Contains individual pages that are rendered by the `./Control` components. These components may invoke the backend and can link to other pages through the `./Control` infrastructure. This README provides more details about how to write a new `./Page` component in a later section.
+- `./Pages`: Contains individual pages that are rendered by the `./Navigation` components. These components may invoke the backend and can link to other pages through the `./Navigation` infrastructure. This README provides more details about how to write a new `./Page` component in a later section.
 
 - `./Static`: Contains static files referenced by the source code. Currently, it only holds stock images for demo purposes.
   
@@ -14,7 +14,7 @@ For components that are used by more than one other component (at any level), we
 
 ## Current Pages
 
-For clarity, all components in both `./Control` and `./Pages` are stored in a flat directory. However, there is some implicit structure. Namely, the following components correspond directly to queryable backend model objects:
+For clarity, all components in both `./Navigation` and `./Pages` are stored in a flat directory. However, there is some implicit structure. Namely, the following components correspond directly to queryable backend model objects:
 
 - Comment
 - Deposit
@@ -32,7 +32,7 @@ Each of these have corresponding views for:
 
 ## Creating a Page
 
-Pages in ibis-frontend can either take up the entire screen or only the "window" allocatted for it by whichever component is creating the page, for instance, the area under a tab. This behavior is handled by the `./Control` components. All you need to know to develop a new Page is that you can expect access to the following two function props:
+Pages in ibis-frontend can either take up the entire screen or only the "window" allocatted for it by whichever component is creating the page, for instance, the area under a tab. This behavior is handled by the `./Navigation` components. All you need to know to develop a new Page is that you can expect access to the following two function props:
 
 - handlePage(page): Renders the *page* component in window context only.
   
@@ -44,7 +44,7 @@ function Page1({ handlePage }) { return <Button onClick={() => handlePage(<Page2
 
 Notice that `Page2` can call `handlePage` even though it wasn't given a prop explicitly.
 
-Outside of these two props, page components do not and should not need to know about the control infrastructure.
+Outside of these two props, page components do not and should not need to know about the navigation infrastructure.
 
 ### GOTCHA: Child Components
 
@@ -54,4 +54,4 @@ More complex pages might render child components to display subsections of the v
 
 function Page({ handlePage }) { return ( <div> <div> ibis </div> <SubPage handlePage={handlePage}/> </div> ) } `
 
-In the above example, `Subpage` was not itself rendered using `handlePage`, so the `./Control` infrastructure has no way of knowing it needs to handle other pages.
+In the above example, `Subpage` was not itself rendered using `handlePage`, so the `./Navigation` infrastructure has no way of knowing it needs to handle other pages.
