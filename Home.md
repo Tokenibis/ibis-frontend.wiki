@@ -40,7 +40,7 @@ Pages in ibis-frontend can either take up the entire screen or only the "window"
   
 When rendering new pages in this way, the next page will again implicitly gain access *handlePage* so that it can itself render the next page, etc, for example:
 
-```
+```javascript
 function Page1({ handlePage, context }) {
     return <Button onClick={() => handlePage(<Page2 />)> ibis </Button> 
 } 
