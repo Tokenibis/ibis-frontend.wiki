@@ -12,60 +12,24 @@ Ibis-frontend conforms to the standard React file structure where possible, with
   
 For components that are used by more than one other component (at any level), we store them in a folder named `__Common__` at the lowest common parent folder.
 
-## Current Pages
+## App Structure and Routing
 
-For clarity, all components in both `./Navigation` and `./Pages` are stored in a flat directory. However, there is some implicit structure. Namely, the following components correspond directly to queryable backend model objects:
+The app implements a 2-layer layout and routing structure. Level 1 determines the top menus/bars and affects navigation. Level 2 are specific pages that can be interchangeably displayed in the allocated area by any Level 1 route.
 
-- Comment
-- Deposit
-- Donation
-- Event
-- Nonprofit
-- Person
-- Transaction
+The layout structure is precisely determined by the url path in the following format:
 
-Each of these have corresponding views for:
+`https://tokenibis.org/[Level 1 Route]/[Level 2 Route]/[Parameters]
 
-1. A single object
-2. A list of objects
-3. (optionally) A way to create/edit a new object
+Where "Parameters" are optional url query inputs that are passed into the Level 2 component.
 
-## Creating a Page
+Ibis currently has seven possible Level 1 routes:
 
-Pages in ibis-frontend can either take up the entire screen or only the "window" allocatted for it by whichever component is creating the page, for instance, the area under a tab. This behavior is handled by the `./Navigation` components. All you need to know to develop a new Page is that you can expect access to the following two props:
+1. "_" (empty)
+2. "Nonprofit"
+3. "Donation"
+4. "Person"
+5. "Transaction"
+6. "News"
+7. "Event"
 
-- handlePage(page): function that renders the given component in the same window
-- context: object that holds info relevant to the whole app; currently, it holds a value for userID
-
-  
-When rendering new pages in this way, the next page will again implicitly gain access *handlePage* so that it can itself render the next page, etc, for example:
-
-```javascript
-function Page1({ handlePage, context }) {
-    return <Button onClick={() => handlePage(<Page2 />)> ibis </Button> 
-} 
-
-function Page2({ handlePage, context }) {
-    return <Button onClick={() => handlePage(<Page3 />)> squawk </Button> 
-}
-```
-
-Notice that `Page2` can call `handlePage` even though it wasn't given a prop explicitly.
-
-Outside of these two props, page components do not and should not need to know about the navigation infrastructure.
-
-### GOTCHA: Child Components
-
-More complex pages might render child components to display subsections of the view. If the child component needs to link to other pages, then you *do* need to explicitly pass in `handlePage`, for example:
-
-```javascript
-function Subpage({ handlePage, context }) { 
-    return <Button onClick={() => handlePage(<Page2 />)> squawk </Button> 
-}
-
-function Page({ handlePage, context }) {
-    return ( <div> ibis </div> <SubPage handlePage={handlePage} context={context}/> </div> ) 
-} 
-```
-
-In the above example, `Subpage` was not itself rendered using `handlePage`, so the `./Navigation` infrastructure has no way of knowing it needs to handle other pages.
+Level 2 can be any of the pages in the `/src/Pages` directory.
